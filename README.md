@@ -45,6 +45,9 @@
 
 ### Contributing
 
+For the repository branch model, release flow, and pull request target rules,
+see [Burner Wallet Branch Flow](docs/branch-flow.md).
+
 assuming you have [nodejs](https://nodejs.org/en/download/) and [git](https://git-scm.com/downloads) already installed...
 
 you'll need ganache installed and running
@@ -234,7 +237,6 @@ To learn more about Clevis and Dapparatus check out some of the following articl
 [https://medium.com/@austin_48503/buidlguidl-0x0-clevis-dapparatus-533936a8236a](https://medium.com/@austin_48503/buidlguidl-0x0-clevis-dapparatus-533936a8236a)
 [https://medium.com/@austin_48503/buidlguidl-0x1-guidlcoin-3be30c6ac76f](https://medium.com/@austin_48503/buidlguidl-0x1-guidlcoin-3be30c6ac76f)
 [https://medium.com/@austin_48503/%EF%B8%8Fclevis-blockchain-orchestration-682d2396aeef](https://medium.com/@austin_48503/%EF%B8%8Fclevis-blockchain-orchestration-682d2396aeef)
-
 
 
 
