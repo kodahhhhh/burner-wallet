@@ -102,11 +102,9 @@ class SendByScan extends Component {
           this.props.returnToState(returnState)
           console.log("return state",returnState)
         }else{
-          this.props.changeView('reader')
-          setTimeout(()=>{
-            //maybe they just scanned an address?
-            window.location = "/"+dataAfterColon
-          },100)
+          if(!this.props.handleScannedPath(dataAfterColon)){
+            this.props.returnToState(this.props.parseAndCleanPath(dataAfterColon))
+          }
         }
       }
     }

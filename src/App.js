@@ -331,6 +331,92 @@ class App extends Component {
     console.log("UPDATE FROM RETURN STATE",updateState)
     this.setState(updateState)
   }
+  returnScannedState(scannerState, fallbackView='send_to_address'){
+    let updateState = Object.assign({scannerState:scannerState}, this.state.returnState || {view:fallbackView});
+    updateState.returnState = false
+    if(!updateState.view){
+      updateState.view = fallbackView
+    }
+    console.log("UPDATE FROM SCAN",updateState)
+    this.setState(updateState)
+  }
+  handleScannedPath(scannedPath){
+    if(!scannedPath){
+      return false
+    }
+
+    let path = scannedPath
+    let hash = ""
+    let hashAt = path.indexOf("#")
+    if(hashAt>=0){
+      hash = path.substring(hashAt)
+      path = path.substring(0,hashAt)
+    }
+    if(path.indexOf("/")!==0){
+      path = "/" + path
+    }
+
+    if(path.indexOf("/pk")>=0){
+      let tempweb3 = new Web3();
+      let base64encodedPK = hash.replace("#","")
+      let rawPK
+      if(base64encodedPK.length==64||base64encodedPK.length==66){
+        rawPK=base64encodedPK
+      }else{
+        rawPK=tempweb3.utils.bytesToHex(base64url.toBuffer(base64encodedPK))
+      }
+      this.setPossibleNewPrivateKey(rawPK)
+      this.setState({returnState:false})
+      this.changeView('main')
+      return true
+    }else if(path.length==43){
+      this.returnScannedState(this.parseAndCleanPath(path))
+      return true
+    }else if(path.length==134){
+      let parts = path.split(";")
+      let claimId = parts[0].replace("/","")
+      let claimKey = parts[1]
+      this.setState({claimId,claimKey,returnState:false,view:'claimer'})
+      return true
+    }else if(
+      (path.length>=65&&path.length<=67&&path.indexOf(";")<0) ||
+      (hash.length>=65 && hash.length <=67 && hash.indexOf(";")<0)
+    ){
+      let privateKey = path.replace("/","")
+      if(hash){
+        privateKey = hash
+      }
+      privateKey = privateKey.replace("#","")
+      if(privateKey.indexOf("0x")!=0){
+        privateKey="0x"+privateKey
+      }
+      this.setPossibleNewPrivateKey(privateKey)
+      this.setState({returnState:false})
+      this.changeView('main')
+      return true
+    }else if(path.indexOf("/vendors;")==0){
+      this.setState({returnState:false},()=>{
+        this.changeView('vendors')
+      })
+      return true
+    }else{
+      let parts = path.split(";")
+      if(parts.length>=2){
+        let sendToAddress = parts[0].replace("/","")
+        let sendToAmount = parts[1]
+        let extraData = ""
+        if(parts.length>=3){
+          extraData = parts[2]
+        }
+        if((parseFloat(sendToAmount)>0 || extraData) && sendToAddress.length==42){
+          this.returnScannedState(this.parseAndCleanPath(path))
+          return true
+        }
+      }
+    }
+
+    return false
+  }
   clearBadges() {
     this.setState({badges:{}},()=>{
       console.log("BADGES CLEARED",this.state.badges)
@@ -1683,6 +1769,7 @@ render() {
           <SendByScan
           parseAndCleanPath={this.parseAndCleanPath.bind(this)}
           returnToState={this.returnToState.bind(this)}
+          handleScannedPath={this.handleScannedPath.bind(this)}
           returnState={this.state.returnState}
           mainStyle={mainStyle}
           goBack={this.goBack.bind(this)}
